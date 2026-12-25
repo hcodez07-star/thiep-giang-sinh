@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="noi-dung.js"></script>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #090512; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .card {
+      position: fixed; right: 7%; top: 22%; width: min(38%, 520px); text-align: left;
+      color: #fff5fd; text-shadow: 0 0 18px #ff80d8; font-family: Georgia, serif;
+    }
+    h1 { margin: 0; font-size: clamp(42px, 7vw, 90px); line-height: 1; color: #ffd8f3; }
+    h2 { margin: 18px 0 8px; font-size: clamp(24px, 3vw, 42px); }
+    p { font-size: clamp(14px, 1.4vw, 20px); line-height: 1.75; }
+    .to { margin-top: 14px; color: #ffc9ed; letter-spacing: 2px; }
+    @media (max-aspect-ratio: 1/1) {
+      .card { left: 8%; right: 8%; top: auto; bottom: 8%; width: auto; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <main class="card">
+    <h1 id="title">Merry Christmas</h1>
+    <div class="to" id="to"></div>
+    <h2 id="heading"></h2>
+    <p id="message"></p>
+  </main>
+  <script>
+    const N = window.NOI_DUNG || {};
+    document.title = N.tenTab || document.title;
+    title.textContent = N.chuLon || title.textContent;
+    to.textContent = N.guiToi || "";
+    heading.textContent = N.tieuDe || "";
+    message.innerHTML = (N.loiChuc || []).map(x => x + "<br>").join("");
+
+    const canvas = document.querySelector("#scene");
+    const ctx = canvas.getContext("2d");
+    let w, h, stars = [];
+
+    function resize() {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      w = innerWidth; h = innerHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      stars = Array.from({length: 160}, () => ({
+        x: Math.random() * w, y: Math.random() * h * .72,
+        r: Math.random() * 1.6 + .3, p: Math.random() * 6
+      }));
+    }
+
+    function star(cx, cy, outer, inner) {
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 5;
+        const r = i % 2 ? inner : outer;
+        const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function draw(time) {
+      const t = time * .001;
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, "#02030d"); sky.addColorStop(1, "#150822");
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#fff";
+      stars.forEach(s => {
+        ctx.globalAlpha = .35 + .65 * (.5 + .5 * Math.sin(t * 2 + s.p));
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill();
+      });
+
+      const portrait = w < h;
+      const cx = portrait ? w * .5 : w * .36;
+      const base = portrait ? h * .58 : h * .82;
+      const size = portrait ? Math.min(w * .62, h * .45) : Math.min(h * .62, w * .36);
+      const top = base - size;
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = "#b88862";
+      ctx.fillRect(cx - size * .035, base - size * .13, size * .07, size * .13);
+
+      for (let i = 0; i < 10; i++) {
+        const y = top + i * size * .075;
+        const width = size * (.1 + i * .095);
+        ctx.fillStyle = i % 2 ? "#c97bc1" : "#f49fda";
+        ctx.beginPath();
+        ctx.moveTo(cx, y);
+        ctx.lineTo(cx - width, y + size * .11);
+        ctx.lineTo(cx + width, y + size * .11);
+        ctx.closePath(); ctx.fill();
+      }
+
+      ctx.save();
+      ctx.shadowBlur = 30; ctx.shadowColor = "#fff5b0"; ctx.fillStyle = "#ffe49a";
+      star(cx, top - size * .035, size * .075, size * .035);
+      ctx.restore();
+
+      ctx.fillStyle = "rgba(255,194,235,.12)";
+      ctx.beginPath(); ctx.ellipse(cx, base + 8, size * .44, size * .09, 0, 0, 7); ctx.fill();
+      requestAnimationFrame(draw);
+    }
+
+    addEventListener("resize", resize);
+    resize();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>

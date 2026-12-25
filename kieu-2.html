@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="noi-dung.js"></script>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #07111f; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .card {
+      position: fixed; left: 7%; top: 24%; width: min(38%, 520px);
+      color: #eef7ff; text-shadow: 0 0 18px #91bfff; font-family: Georgia, serif;
+    }
+    h1 { margin: 0; font-size: clamp(42px, 7vw, 90px); line-height: 1; color: #ddecff; }
+    h2 { margin: 18px 0 8px; font-size: clamp(24px, 3vw, 42px); }
+    p { font-size: clamp(14px, 1.4vw, 20px); line-height: 1.75; }
+    .to { margin-top: 14px; color: #c7dcff; letter-spacing: 2px; }
+    @media (max-aspect-ratio: 1/1) {
+      .card { left: 8%; right: 8%; top: auto; bottom: 8%; width: auto; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <main class="card">
+    <h1 id="title">Merry Christmas</h1>
+    <div class="to" id="to"></div>
+    <h2 id="heading"></h2>
+    <p id="message"></p>
+  </main>
+  <script>
+    const N = window.NOI_DUNG || {};
+    document.title = N.tenTab || document.title;
+    title.textContent = N.chuLon || title.textContent;
+    to.textContent = N.guiToi || "";
+    heading.textContent = N.tieuDe || "";
+    message.innerHTML = (N.loiChuc || []).map(x => x + "<br>").join("");
+
+    const canvas = document.querySelector("#scene");
+    const ctx = canvas.getContext("2d");
+    let w, h, snow = [];
+
+    function resize() {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      w = innerWidth; h = innerHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      snow = Array.from({length: 130}, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        r: Math.random() * 2 + .4, v: Math.random() * 18 + 8
+      }));
+    }
+
+    function draw(time) {
+      const dt = Math.min(.033, (time - (draw.last || time)) / 1000);
+      draw.last = time;
+      const gradient = ctx.createLinearGradient(0, 0, 0, h);
+      gradient.addColorStop(0, "#020713"); gradient.addColorStop(.7, "#0a1c34"); gradient.addColorStop(1, "#07111f");
+      ctx.fillStyle = gradient; ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = "#fff";
+      snow.forEach(s => {
+        s.y += s.v * dt;
+        s.x += Math.sin(time * .001 + s.y * .01) * 8 * dt;
+        if (s.y > h) { s.y = -5; s.x = Math.random() * w; }
+        ctx.globalAlpha = .25 + s.r * .2;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill();
+      });
+
+      const portrait = w < h;
+      const cx = portrait ? w * .5 : w * .68;
+      const base = portrait ? h * .58 : h * .82;
+      const size = portrait ? Math.min(w * .62, h * .45) : Math.min(h * .62, w * .36);
+      const top = base - size;
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = "#a7c8dd";
+      ctx.fillRect(cx - size * .035, base - size * .13, size * .07, size * .13);
+
+      for (let i = 0; i < 11; i++) {
+        const y = top + i * size * .06;
+        const radius = size * (.09 + i * .09);
+        ctx.fillStyle = i % 2 ? "#91b7d6" : "#d8e8f4";
+        ctx.beginPath();
+        ctx.moveTo(cx, y);
+        ctx.lineTo(cx - radius, y + size * .12);
+        ctx.lineTo(cx + radius, y + size * .12);
+        ctx.closePath(); ctx.fill();
+      }
+
+      ctx.save(); ctx.shadowBlur = 24; ctx.shadowColor = "#fff"; ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.arc(cx, top - size * .03, size * .055, 0, 7); ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = "rgba(170,210,255,.12)";
+      ctx.beginPath(); ctx.ellipse(cx, base + 8, size * .44, size * .09, 0, 0, 7); ctx.fill();
+      requestAnimationFrame(draw);
+    }
+
+    addEventListener("resize", resize);
+    resize();
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>
